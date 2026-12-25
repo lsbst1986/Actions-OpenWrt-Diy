@@ -20,7 +20,7 @@ rm -f ${TARGET_DIR}/*-kernel.bin
 rm -f ${TARGET_DIR}/*-rootfs.*
 rm -f ${TARGET_DIR}/*.vmdk
 
-# 3. 读取前面 lenyu.sh 注入的自定义版本号
+# 3. 使用当前时间生成固件版本号
 rename_version=$(date '+%y%m%d%H%M')
 
 # 4. 动态解析内核大版本与补丁号 (增强正则匹配与去空格处理)
