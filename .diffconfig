@@ -221,4 +221,8 @@ CONFIG_PACKAGE_nlbwmon=y
 CONFIG_PACKAGE_vsftpd-alt=y
 CONFIG_PACKAGE_wol=y
 CONFIG_VSFTPD_USE_UCI_SCRIPTS=y
-# 
+# Maofan Theme
+CONFIG_PACKAGE_maofan-data=y
+CONFIG_PACKAGE_maofan-stun=y
+CONFIG_PACKAGE_luci-app-maofan=y
+CONFIG_PACKAGE_luci-theme-maofan=y
