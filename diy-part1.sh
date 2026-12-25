@@ -18,3 +18,7 @@ echo "src-git helloworld https://github.com/fw876/helloworld.git" >> "feeds.conf
 # Add passwall
 echo "src-git passwall https://github.com/Openwrt-Passwall/openwrt-passwall.git;main" >> "feeds.conf.default"
 #
+# Add MaoFan LuCI theme
+git clone --depth 1 https://github.com/huladabang/luci-theme-maofan.git /tmp/luci-theme-maofan
+mkdir -p package/maofan
+cp -a /tmp/luci-theme-maofan/packages/* package/maofan/
