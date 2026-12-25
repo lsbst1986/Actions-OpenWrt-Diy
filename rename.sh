@@ -21,12 +21,7 @@ rm -f ${TARGET_DIR}/*-rootfs.*
 rm -f ${TARGET_DIR}/*.vmdk
 
 # 3. 读取前面 lenyu.sh 注入的自定义版本号
-if [ -f "files/etc/lenyu_version" ]; then
-    rename_version=$(cat files/etc/lenyu_version)
-else
-    rename_version="unknown"
-    echo "Warning: files/etc/lenyu_version 未找到，使用 fallback 版本号。"
-fi
+rename_version=$(date '+%y%m%d%H%M')
 
 # 4. 动态解析内核大版本与补丁号 (增强正则匹配与去空格处理)
 kernel_patchver=$(grep "KERNEL_PATCHVER:=" target/linux/x86/Makefile | cut -d '=' -f2 | tr -d ' ')
@@ -45,8 +40,8 @@ fi
 pure_version="${rename_version}_${kernel_patchver}${ver}"
 base_name="openwrt_x86-64-${pure_version}"
 
-dest_img_name="${base_name}_dev_Lenyu.img.gz"
-dest_efi_name="${base_name}_uefi-gpt_dev_Lenyu.img.gz"
+dest_img_name="${base_name}_dev.img.gz"
+dest_efi_name="${base_name}_uefi-gpt_dev.img.gz"
 
 # 6. 切换到目标目录执行重命名与 MD5 生成
 cd "$TARGET_DIR" || exit 1
