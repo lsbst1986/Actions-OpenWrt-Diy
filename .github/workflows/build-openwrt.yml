@@ -108,8 +108,7 @@ jobs:
         [ -e ../main-repo/$FEEDS_CONF ] && mv ../main-repo/$FEEDS_CONF feeds.conf.default
         chmod +x ../main-repo/$DIY_P1_SH
         ../main-repo/$DIY_P1_SH
-        bash ../main-repo/lenyu.sh
-
+        
     - name: Update feeds
       working-directory: openwrt
       run: ./scripts/feeds update -a
