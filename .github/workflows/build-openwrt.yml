@@ -96,11 +96,23 @@ jobs:
     - name: Install custom packages
       working-directory: openwrt
       run: |
-        # 直接指定目标路径，一行命令完成创建 + 下载
+        # OpenClash
         git clone -b master --depth 1 https://github.com/vernesong/OpenClash.git package/luci-app-openclash
-        git clone -b dev --depth 1 https://github.com/Blueplanet20120/luci-app-romupdate.git package/luci-app-romupdate
-        git clone --depth 1 https://github.com/messense/aliyundrive-webdav.git package/aliyundrive-webdav
-        git clone --depth 1 https://github.com/kuoruan/luci-app-frpc.git package/luci-app-frpc
+
+        # 清理源码中可能存在的旧版 MosDNS / GeoData，避免重复定义
+        find ./ -type f -name Makefile \
+          | grep -E '/(mosdns|luci-app-mosdns|v2ray-geodata)/Makefile$' \
+          | while IFS= read -r f; do
+              rm -rf "${f%/Makefile}"
+            done
+
+        # MosDNS v5
+        git clone -b v5 --depth 1 \
+          https://github.com/sbwml/luci-app-mosdns.git package/mosdns
+
+        # MosDNS GeoData
+        git clone --depth 1 \
+          https://github.com/sbwml/v2ray-geodata.git package/v2ray-geodata
 
     - name: Load custom feeds
       working-directory: openwrt
