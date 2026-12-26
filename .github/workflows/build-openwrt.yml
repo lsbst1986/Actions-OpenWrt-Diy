@@ -125,6 +125,25 @@ jobs:
         path = Path("package/vlmcsd/Makefile")
         content = path.read_text()
 
+        # 修复 APK 版本号格式
+        if content.count("PKG_VERSION:=svn1113") != 1:
+            raise SystemExit("ERROR: PKG_VERSION 原始内容不匹配")
+
+        if content.count("PKG_SOURCE:=$(PKG_VERSION).tar.gz") != 1:
+            raise SystemExit("ERROR: PKG_SOURCE 原始内容不匹配")
+
+        content = content.replace(
+            "PKG_VERSION:=svn1113",
+            "PKG_VERSION:=1113",
+            1
+        )
+
+        content = content.replace(
+            "PKG_SOURCE:=$(PKG_VERSION).tar.gz",
+            "PKG_SOURCE:=svn1113.tar.gz",
+            1
+        )
+        
         old = "MAKE_FLAGS += \\\n\t-C $(PKG_BUILD_DIR)\n"
 
         new = r"""define Build/Compile
