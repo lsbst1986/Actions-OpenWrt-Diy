@@ -277,7 +277,7 @@ jobs:
 
         p.write_text(s.replace(old, new))
         print("AGH autostart disabled in firmware build")
-        PY        
+        PY
 
     - name: Download package
       working-directory: openwrt
