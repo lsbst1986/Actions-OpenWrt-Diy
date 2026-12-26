@@ -143,6 +143,18 @@ jobs:
             "PKG_SOURCE:=svn1113.tar.gz",
             1
         )
+
+        # 保留上游源码实际解压目录
+        if content.count(
+            "PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)"
+        ) != 1:
+            raise SystemExit("ERROR: PKG_BUILD_DIR 原始内容不匹配")
+
+        content = content.replace(
+            "PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)",
+            "PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-svn1113",
+            1
+        )
         
         old = "MAKE_FLAGS += \\\n\t-C $(PKG_BUILD_DIR)\n"
 
