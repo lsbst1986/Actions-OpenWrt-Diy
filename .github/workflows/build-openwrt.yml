@@ -118,6 +118,39 @@ jobs:
         git clone --depth 1 \
           https://github.com/dwfreed/openwrt-vlmcsd.git package/vlmcsd
 
+        # 修复 vlmcsd 与 ccache 的编译冲突
+        python3 - <<'PY'
+        from pathlib import Path
+
+        path = Path("package/vlmcsd/Makefile")
+        content = path.read_text()
+
+        old = "MAKE_FLAGS += \\\n\t-C $(PKG_BUILD_DIR)\n"
+
+        new = r"""define Build/Compile
+        	$(MAKE) -j1 -C $(PKG_BUILD_DIR) \
+        		CC="$(TARGET_CC_NOCACHE)" \
+        		CXX="$(TARGET_CXX_NOCACHE)" \
+        		AR="$(TARGET_AR)" \
+        		RANLIB="$(TARGET_RANLIB)" \
+        		STRIP="$(STRIP)" \
+        		AS="$(TARGET_CROSS)as" \
+        		LD="$(TARGET_LD)" \
+        		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
+        		LDFLAGS="$(TARGET_LDFLAGS)" \
+        		CROSS="$(TARGET_CROSS)" \
+        		ARCH="$(ARCH)" \
+        		-e
+        endef
+        """
+
+        if old not in content:
+            raise SystemExit("ERROR: vlmcsd Makefile 原始内容不匹配，停止修改")
+
+        path.write_text(content.replace(old, new, 1))
+        print("vlmcsd Build/Compile 已替换，单独绕过 ccache")
+        PY
+
         # vlmcsd LuCI 管理界面
         git clone --depth 1 \
           https://github.com/openwrt-develop/luci-app-vlmcsd.git package/luci-app-vlmcsd        
