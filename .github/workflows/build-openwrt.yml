@@ -45,7 +45,6 @@ jobs:
     - name: Checkout main-repo
       uses: actions/checkout@v5
       with:
-        ref: dev
         path: main-repo
 
     - name: Free Disk Space (Ubuntu)
