@@ -114,91 +114,21 @@ jobs:
         git clone --depth 1 \
           https://github.com/sbwml/v2ray-geodata.git package/v2ray-geodata
 
-        # vlmcsd KMS 服务端
-        git clone --depth 1 \
-          https://github.com/dwfreed/openwrt-vlmcsd.git package/vlmcsd
+        # vlmcsd KMS 服务端（采用 ImmortalWrt 25.12 原生包）
+        git clone --depth 1 --filter=blob:none --sparse -b openwrt-25.12 \
+          https://github.com/immortalwrt/packages.git /tmp/immortalwrt-packages
+        git -C /tmp/immortalwrt-packages sparse-checkout set net/vlmcsd
+        cp -a /tmp/immortalwrt-packages/net/vlmcsd package/vlmcsd
 
-        # 修复 vlmcsd 与 ccache 的编译冲突
-        python3 - <<'PY'
-        from pathlib import Path
+        # vlmcsd LuCI 管理界面（与核心包配套）
+        git clone --depth 1 --filter=blob:none --sparse -b openwrt-25.12 \
+          https://github.com/immortalwrt/luci.git /tmp/immortalwrt-luci
+        git -C /tmp/immortalwrt-luci sparse-checkout set applications/luci-app-vlmcsd
+        cp -a /tmp/immortalwrt-luci/applications/luci-app-vlmcsd package/luci-app-vlmcsd
 
-        path = Path("package/vlmcsd/Makefile")
-        content = path.read_text()
-
-        # 修复 APK 版本号格式
-        if content.count("PKG_VERSION:=svn1113") != 1:
-            raise SystemExit("ERROR: PKG_VERSION 原始内容不匹配")
-
-        if content.count("PKG_SOURCE:=$(PKG_VERSION).tar.gz") != 1:
-            raise SystemExit("ERROR: PKG_SOURCE 原始内容不匹配")
-
-        content = content.replace(
-            "PKG_VERSION:=svn1113",
-            "PKG_VERSION:=1113",
-            1
-        )
-
-        content = content.replace(
-            "PKG_SOURCE:=$(PKG_VERSION).tar.gz",
-            "PKG_SOURCE:=svn1113.tar.gz",
-            1
-        )
-
-        # 保留上游源码实际解压目录
-        if content.count(
-            "PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)"
-        ) != 1:
-            raise SystemExit("ERROR: PKG_BUILD_DIR 原始内容不匹配")
-
-        content = content.replace(
-            "PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)",
-            "PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-svn1113",
-            1
-        )
-        
-        old = "MAKE_FLAGS += \\\n\t-C $(PKG_BUILD_DIR)\n"
-
-        new = r"""define Build/Compile
-        	$(MAKE) -j1 -C $(PKG_BUILD_DIR) \
-        		CC="$(TARGET_CC_NOCACHE)" \
-        		CXX="$(TARGET_CXX_NOCACHE)" \
-        		AR="$(TARGET_AR)" \
-        		RANLIB="$(TARGET_RANLIB)" \
-        		STRIP="$(STRIP)" \
-        		AS="$(TARGET_CROSS)as" \
-        		LD="$(TARGET_LD)" \
-        		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
-        		LDFLAGS="$(TARGET_LDFLAGS)" \
-        		CROSS="$(TARGET_CROSS)" \
-        		ARCH="$(ARCH)" \
-        		-e
-        endef
-        """
-
-        if old not in content:
-            raise SystemExit("ERROR: vlmcsd Makefile 原始内容不匹配，停止修改")
-
-        # 由 LuCI 插件提供 procd 服务管理脚本
-        old_init = (
-            "\t$(INSTALL_DIR) $(1)/etc/init.d\n"
-            "\t$(INSTALL_BIN) ./files/vlmcsd.init $(1)/etc/init.d/vlmcsd\n"
-        )
-
-        if content.count(old_init) != 1:
-            raise SystemExit("ERROR: dwfreed 启动脚本安装规则不匹配")
-
-        content = content.replace(old_init, "", 1)
-        
-        path.write_text(content.replace(old, new, 1))
-        print("vlmcsd Build/Compile 已替换，单独绕过 ccache")
-        PY
-
-        # vlmcsd LuCI 管理界面
-        git clone --depth 1 \
-          https://github.com/openwrt-develop/luci-app-vlmcsd.git package/luci-app-vlmcsd
-
-        # 使用 dwfreed 提供的 vlmcsd.ini，避免重复安装
-        rm -f package/luci-app-vlmcsd/root/etc/vlmcsd.ini
+        # LuCI 包移入 package/ 后，修正 luci.mk 引用路径
+        sed -i 's|include ../../luci.mk|include $(TOPDIR)/feeds/luci/luci.mk|' \
+          package/luci-app-vlmcsd/Makefile
 
     - name: Load custom feeds
       working-directory: openwrt
@@ -272,8 +202,6 @@ jobs:
         disable_pkg PACKAGE_luci-app-ksmbd
         disable_pkg PACKAGE_ksmbd-server
         disable_pkg PACKAGE_autosamba
-        disable_pkg PACKAGE_luci-app-vlmcsd
-        disable_pkg PACKAGE_vlmcsd
         disable_pkg PACKAGE_naiveproxy
         disable_pkg PACKAGE_luci-app-passwall_INCLUDE_NaiveProxy
         disable_pkg PACKAGE_luci-app-ssr-plus_INCLUDE_NaiveProxy
