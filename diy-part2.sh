@@ -13,9 +13,9 @@
 # Modify default IP
 #sed -i 's/192.168.1.1/192.168.1.2/g' package/base-files/files/bin/config_generate
 # 1. 替换 Luci 的默认核心主题依赖
-sed -i 's/luci-theme-bootstrap/luci-theme-design/g' feeds/luci/collections/luci/Makefile
+sed -i 's/luci-theme-bootstrap/luci-theme-maofan/g' feeds/luci/collections/luci/Makefile
 # 2. 移除 Lean 源码中硬编码对 Argon 的默认指向
-sed -i 's/luci-theme-argon/luci-theme-design/g' feeds/luci/collections/luci/Makefile
+sed -i 's/luci-theme-argon/luci-theme-maofan/g' feeds/luci/collections/luci/Makefile
 # 3. 强行修改底层默认设置脚本中的初始开机 UI 路径
 sed -i 's/luci-static\/argon/luci-static\/maofan/g' package/lean/default-settings/files/zzz-default-settings
 sed -i 's/^KERNEL_PATCHVER:=.*/KERNEL_PATCHVER:=7.3/' target/linux/x86/Makefile
