@@ -262,6 +262,23 @@ jobs:
           sed -i 's|GOPROXY=off|GOPROXY=https://proxy.golang.org,direct|g' feeds/packages/lang/golang/golang-package.mk
         fi
 
+        # AGH 保留安装，但禁止固件默认开机自启动
+        python3 - <<'PY'
+        from pathlib import Path
+
+        p = Path("include/image.mk")
+        s = p.read_text()
+
+        old = '$(call prepare_rootfs,$(mkfs_cur_target_dir),$(TOPDIR)/files)'
+        new = '$(call prepare_rootfs,$(mkfs_cur_target_dir),$(TOPDIR)/files,adguardhome)'
+
+        if s.count(old) != 1:
+            raise SystemExit("ERROR: prepare_rootfs 调用位置不唯一或不存在，请检查源码")
+
+        p.write_text(s.replace(old, new))
+        print("AGH autostart disabled in firmware build")
+        PY        
+
     - name: Download package
       working-directory: openwrt
       id: package
