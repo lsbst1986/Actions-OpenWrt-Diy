@@ -114,6 +114,14 @@ jobs:
         git clone --depth 1 \
           https://github.com/sbwml/v2ray-geodata.git package/v2ray-geodata
 
+        # vlmcsd KMS 服务端
+        git clone --depth 1 \
+          https://github.com/dwfreed/openwrt-vlmcsd.git package/vlmcsd
+
+        # vlmcsd LuCI 管理界面
+        git clone --depth 1 \
+          https://github.com/openwrt-develop/luci-app-vlmcsd.git package/luci-app-vlmcsd        
+
     - name: Load custom feeds
       working-directory: openwrt
       run: |
@@ -170,8 +178,8 @@ jobs:
         rm -rf feeds/packages/net/ksmbd-tools
         find feeds package -name "luci-app-ksmbd" -type d -exec rm -rf {} +
         find feeds package -name "autosamba" -type d -exec rm -rf {} +
-        find feeds package -name "luci-app-vlmcsd" -type d -exec rm -rf {} +
-        find feeds package -name "vlmcsd" -type d -exec rm -rf {} +
+        # find feeds package -name "luci-app-vlmcsd" -type d -exec rm -rf {} +
+        # find feeds package -name "vlmcsd" -type d -exec rm -rf {} +
         # node 可以整包剔除；ruby 不能删：luci-app-openclash 硬依赖 ruby + ruby-yaml
         rm -rf feeds/packages/lang/node
 
@@ -238,6 +246,8 @@ jobs:
         enable_pkg PACKAGE_ruby
         enable_pkg PACKAGE_libruby
         enable_pkg PACKAGE_ruby-yaml
+        enable_pkg PACKAGE_vlmcsd
+        enable_pkg PACKAGE_luci-app-vlmcsd        
         # 只关 node 子包，保留 OpenClash 所需的 ruby
         grep -E '^CONFIG_PACKAGE_node[^=]*=y' .config | sed 's/=y//' | sed 's/^CONFIG_//' | while read -r k; do
           disable_pkg "$k"
