@@ -118,7 +118,7 @@ jobs:
         tar -xzf "$CORE_ARCHIVE" -C "$CORE_TMP" clash
         test -s "$CORE_TMP/clash"
         "$CORE_TMP/clash" -v
-        install -D -m 4755 "$CORE_TMP/clash" package/luci-app-openclash/root/etc/openclash/core/clash_meta
+        install -D -m 4755 "$CORE_TMP/clash" package/luci-app-openclash/luci-app-openclash/root/etc/openclash/core/clash_meta
         echo "Bundled OpenClash Mihomo core from core commit: $CORE_COMMIT"
 
         # 清理源码中可能存在的旧版 MosDNS / GeoData，避免重复定义
