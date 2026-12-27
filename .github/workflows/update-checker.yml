@@ -14,7 +14,7 @@ name: Update_Checker
 on:
   workflow_dispatch:
   schedule:
-     - cron: 0 */8 * * *
+     - cron: "0 0 * * *"
 
 jobs:
   check:
@@ -40,15 +40,7 @@ jobs:
         echo "SHA_03=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
         cd
         
-        git clone https://github.com/fw876/helloworld --filter=blob:none
-        cd helloworld
-        echo "SHA_04=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-        cd
 
-        git clone https://github.com/Openwrt-Passwall/openwrt-passwall --filter=blob:none
-        cd openwrt-passwall
-        echo "SHA_05=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-        cd
 
     - name: Show Commit Head and Combination Heads
       id: combHeader
@@ -57,8 +49,6 @@ jobs:
           ${{steps.getHash.outputs.SHA_01}}\
           ${{steps.getHash.outputs.SHA_02}}\
           ${{steps.getHash.outputs.SHA_03}}\
-          ${{steps.getHash.outputs.SHA_04}}\
-          ${{steps.getHash.outputs.SHA_05}}" >> $GITHUB_OUTPUT
 
     - name: Compare Commit Hash
       id: cacheHash
