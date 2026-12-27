@@ -104,6 +104,13 @@ if not (autoreboot / "Makefile").is_file():
     raise SystemExit("ERROR: luci-app-autoreboot source directory not found")
 shutil.rmtree(autoreboot)
 
+# feeds install -a 已在 package/feeds/luci 下建立链接，源目录删除后同步清理悬空链接。
+feed_link = Path("package/feeds/luci/luci-app-autoreboot")
+if feed_link.is_symlink() or feed_link.is_file():
+    feed_link.unlink()
+elif feed_link.is_dir():
+    shutil.rmtree(feed_link)
+
 print("Applied: AGH 1.0.2 + enabled switch; Maofan default theme; autoreboot removed.")
 PY
 
