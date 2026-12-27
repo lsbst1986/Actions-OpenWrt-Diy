@@ -13,10 +13,9 @@
 # Modify default IP
 #sed -i 's/192.168.1.1/192.168.1.2/g' package/base-files/files/bin/config_generate
 
-# Maofan 默认主题、AdGuard Home 1.0.2 + LuCI 总开关、移除 autoreboot
+# Maofan 默认主题、AdGuard Home 1.0.2 + LuCI 总开关
 python3 - <<'PY'
 from pathlib import Path
-import shutil
 
 def replace_once(path, old, new):
     p = Path(path)
@@ -100,20 +99,7 @@ replace_once(
 """
 )
 
-# 删除 autoreboot LuCI 应用目录；其 zh_Hans 翻译子包由该目录生成，一并移除。
-autoreboot = Path("feeds/luci/applications/luci-app-autoreboot")
-if not (autoreboot / "Makefile").is_file():
-    raise SystemExit("ERROR: luci-app-autoreboot source directory not found")
-shutil.rmtree(autoreboot)
-
-# feeds install -a 已在 package/feeds/luci 下建立链接，源目录删除后同步清理悬空链接。
-feed_link = Path("package/feeds/luci/luci-app-autoreboot")
-if feed_link.is_symlink() or feed_link.is_file():
-    feed_link.unlink()
-elif feed_link.is_dir():
-    shutil.rmtree(feed_link)
-
-print("Applied: AGH 1.0.2 + enabled switch; Maofan default theme; autoreboot removed.")
+print("Applied: AGH 1.0.2 + enabled switch; Maofan default theme.")
 PY
 
 sed -i 's/^KERNEL_PATCHVER:=.*/KERNEL_PATCHVER:=7.3/' target/linux/x86/Makefile
