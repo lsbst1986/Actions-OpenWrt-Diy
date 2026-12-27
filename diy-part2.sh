@@ -46,6 +46,8 @@ defaults.write_text(s)
 # AdGuard Home 1.0.2：使用 LEDE 当前 Go 1.27.4 工具链。
 agh_mk = Path("feeds/packages/net/adguardhome/Makefile")
 replace_once(agh_mk, "PKG_VERSION:=0.107.79", "PKG_VERSION:=1.0.2")
+replace_once(agh_mk, "$(GO_PKG)/internal/version.version=v$(PKG_VERSION)",
+             "$(GO_PKG)/internal/version.version=$(PKG_VERSION)")
 replace_once(agh_mk, "PKG_HASH:=5f4fa119f24ea741bb8cecfa74203165fe6b86b904cef05ff429fb227b07d425",
              "PKG_HASH:=9d50be5eec8527b6fe4cdb62f7e9a7329964698625056688cb2ab5daab6cc29b")
 replace_once(agh_mk, "HASH:=30184c157d4aefe5371b575a43c0ab5a7314aef039a820cc421ea67bab994ce8",
