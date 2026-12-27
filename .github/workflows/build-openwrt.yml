@@ -123,8 +123,10 @@ jobs:
 
         # 清理源码中可能存在的旧版 MosDNS / GeoData，避免重复定义
         find ./ -type f -name Makefile \
-          | grep -E '/(mosdns|luci-app-mosdns|v2ray-geodata)/Makefile$' \
-          | while IFS= read -r f; do
+          \( -path '*/mosdns/Makefile' \
+          -o -path '*/luci-app-mosdns/Makefile' \
+          -o -path '*/v2ray-geodata/Makefile' \) \
+          -print | while IFS= read -r f; do
               rm -rf "${f%/Makefile}"
             done
 
