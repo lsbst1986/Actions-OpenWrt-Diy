@@ -224,7 +224,6 @@ jobs:
           grep -q "^# CONFIG_${k} is not set" .config || echo "# CONFIG_${k} is not set" >> .config
         }
         disable_pkg PACKAGE_luci-app-ksmbd
-        disable_pkg PACKAGE_mihomo
         disable_pkg PACKAGE_ksmbd-server
         disable_pkg PACKAGE_autosamba
         disable_pkg PACKAGE_naiveproxy
