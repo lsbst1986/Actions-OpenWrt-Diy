@@ -99,6 +99,27 @@ jobs:
         # OpenClash
         git clone -b master --depth 1 https://github.com/vernesong/OpenClash.git package/luci-app-openclash
 
+        # 预置 OpenClash Meta (Mihomo) x86-64 内核，使用同一 core 分支提交的校验文件
+        set -euo pipefail
+        CORE_COMMIT=$(git ls-remote https://github.com/vernesong/OpenClash.git refs/heads/core | awk 'NR==1 {print $1}')
+        test -n "$CORE_COMMIT"
+        CORE_BASE="https://raw.githubusercontent.com/vernesong/OpenClash/$CORE_COMMIT/master/meta"
+        CORE_ARCHIVE="$RUNNER_TEMP/clash-linux-amd64.tar.gz"
+        CORE_CHECKSUMS="$RUNNER_TEMP/openclash-core-checksums.txt"
+        curl -fsSL "$CORE_BASE/checksums.txt" -o "$CORE_CHECKSUMS"
+        EXPECTED_SHA=$(awk '$2 == "./clash-linux-amd64.tar.gz" {print $1}' "$CORE_CHECKSUMS")
+        test -n "$EXPECTED_SHA"
+        curl -fL --retry 3 "$CORE_BASE/clash-linux-amd64.tar.gz" -o "$CORE_ARCHIVE"
+        printf '%s  %s\\n' "$EXPECTED_SHA" "$CORE_ARCHIVE" | sha256sum -c -
+        CORE_TMP=$(mktemp -d)
+        trap 'rm -rf "$CORE_TMP" "$CORE_ARCHIVE" "$CORE_CHECKSUMS"' EXIT
+        tar -tzf "$CORE_ARCHIVE" | grep -Fxq "clash"
+        tar -xzf "$CORE_ARCHIVE" -C "$CORE_TMP" clash
+        test -s "$CORE_TMP/clash"
+        "$CORE_TMP/clash" -v
+        install -D -m 4755 "$CORE_TMP/clash" package/luci-app-openclash/root/etc/openclash/core/clash_meta
+        echo "Bundled OpenClash Mihomo core from core commit: $CORE_COMMIT"
+
         # 清理源码中可能存在的旧版 MosDNS / GeoData，避免重复定义
         find ./ -type f -name Makefile \
           | grep -E '/(mosdns|luci-app-mosdns|v2ray-geodata)/Makefile$' \
