@@ -110,10 +110,11 @@ jobs:
         EXPECTED_SHA=$(awk '$2 == "./clash-linux-amd64.tar.gz" {print $1}' "$CORE_CHECKSUMS")
         test -n "$EXPECTED_SHA"
         curl -fL --retry 3 "$CORE_BASE/clash-linux-amd64.tar.gz" -o "$CORE_ARCHIVE"
-        printf '%s  %s\\n' "$EXPECTED_SHA" "$CORE_ARCHIVE" | sha256sum -c -
+        printf '%s  %s\n' "$EXPECTED_SHA" "$CORE_ARCHIVE" | sha256sum -c -
         CORE_TMP=$(mktemp -d)
         trap 'rm -rf "$CORE_TMP" "$CORE_ARCHIVE" "$CORE_CHECKSUMS"' EXIT
-        tar -tzf "$CORE_ARCHIVE" | grep -Fxq "clash"
+        tar -tzf "$CORE_ARCHIVE" > "$CORE_TMP/archive.list"
+        grep -Fxq "clash" "$CORE_TMP/archive.list"
         tar -xzf "$CORE_ARCHIVE" -C "$CORE_TMP" clash
         test -s "$CORE_TMP/clash"
         "$CORE_TMP/clash" -v
