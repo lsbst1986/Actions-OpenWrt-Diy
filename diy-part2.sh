@@ -12,6 +12,7 @@
 
 # Modify default IP
 #sed -i 's/192.168.1.1/192.168.1.2/g' package/base-files/files/bin/config_generate
+
 # Maofan 默认主题、AdGuard Home 1.0.2 + LuCI 总开关、移除 autoreboot
 python3 - <<'PY'
 from pathlib import Path
@@ -29,12 +30,17 @@ def replace_once(path, old, new):
 # 该脚本晚于 30_* 主题 uci-defaults 执行，避免 Design 等主题覆盖。
 defaults = Path("package/lean/default-settings/files/zzz-default-settings")
 s = defaults.read_text()
-marker = "\\nexit 0\\n"
+marker = "\nexit 0\n"
 if s.count(marker) != 1:
     raise SystemExit("ERROR: zzz-default-settings exit marker is not unique")
 if "uci set luci.main.mediaurlbase='/luci-static/maofan'" in s:
     raise SystemExit("ERROR: Maofan default theme setting already exists")
-s = s.replace(marker, "\\n# Set Maofan as the default LuCI theme after theme initialization\\nuci set luci.main.mediaurlbase='/luci-static/maofan'\\nuci commit luci\\n" + marker)
+s = s.replace(
+    marker,
+    "\n# Set Maofan as the default LuCI theme after theme initialization\n"
+    "uci set luci.main.mediaurlbase='/luci-static/maofan'\n"
+    "uci commit luci\n" + marker
+)
 defaults.write_text(s)
 
 # AdGuard Home 1.0.2：使用 LEDE 当前 Go 1.27.4 工具链。
@@ -47,23 +53,50 @@ replace_once(agh_mk, "HASH:=30184c157d4aefe5371b575a43c0ab5a7314aef039a820cc421e
 
 # 核心 UCI 配置默认关闭。
 agh_config = Path("feeds/packages/net/adguardhome/files/adguardhome.config")
-replace_once(agh_config, "config adguardhome 'config'\\n",
-             "config adguardhome 'config'\\n\\toption enabled '0'\\n")
+replace_once(agh_config, "config adguardhome 'config'\n",
+             "config adguardhome 'config'\n\toption enabled '0'\n")
 
 # init 服务增加与 LuCI 对应的 enabled 门控；未设置时默认关闭。
 agh_init = Path("feeds/packages/net/adguardhome/files/adguardhome.init")
-replace_once(agh_init, "\\tlocal gc maxprocs memlimit\\n",
-             "\\tlocal enabled gc maxprocs memlimit\\n")
-replace_once(agh_init, "\\tuci_validate_section 'adguardhome' 'adguardhome' \"$config_name\" \\\\n\\t\\t'gc:uinteger:0' \\\\n",
-             "\\tuci_validate_section 'adguardhome' 'adguardhome' \"$config_name\" \\\\n\\t\\t'enabled:bool:0' \\\\n\\t\\t'gc:uinteger:0' \\\\n")
-replace_once(agh_init,
-             "\\t\\t'work_dir:string:/var/lib/adguardhome'\\n\\n\\t# Compatibility with older configs",
-             "\\t\\t'work_dir:string:/var/lib/adguardhome'\\n\\n\\t[ \"$enabled\" -eq \"1\" ] || return 1\\n\\n\\t# Compatibility with older configs")
+replace_once(agh_init, "\tlocal gc maxprocs memlimit\n",
+             "\tlocal enabled gc maxprocs memlimit\n")
+replace_once(
+    agh_init,
+    """\tuci_validate_section 'adguardhome' 'adguardhome' "$config_name" \\
+\t\t'gc:uinteger:0' \\
+""",
+    """\tuci_validate_section 'adguardhome' 'adguardhome' "$config_name" \\
+\t\t'enabled:bool:0' \\
+\t\t'gc:uinteger:0' \\
+"""
+)
+replace_once(
+    agh_init,
+    """\t\t'work_dir:string:/var/lib/adguardhome'
+
+\t# Compatibility with older configs""",
+    """\t\t'work_dir:string:/var/lib/adguardhome'
+
+\t[ "$enabled" -eq "1" ] || return 1
+
+\t# Compatibility with older configs"""
+)
 
 # 当前 LEDE LuCI 页面已具备完整配置界面，只补上 ImmortalWrt 的总开关。
 agh_js = Path("feeds/luci/applications/luci-app-adguardhome/htdocs/luci-static/resources/view/adguardhome/config.js")
-replace_once(agh_js, "\\t\\tconst configFileOpt = mainSect.taboption(\\n",
-             "\\t\\tconst enabledOpt = mainSect.taboption(\\n\\t\\t\\t'general',\\n\\t\\t\\tform.Flag,\\n\\t\\t\\t'enabled',\\n\\t\\t\\t_('Enable'),\\n\\t\\t);\\n\\n\\t\\tconst configFileOpt = mainSect.taboption(\\n")
+replace_once(
+    agh_js,
+    "\t\tconst configFileOpt = mainSect.taboption(\n",
+    """\t\tconst enabledOpt = mainSect.taboption(
+\t\t\t'general',
+\t\t\tform.Flag,
+\t\t\t'enabled',
+\t\t\t_('Enable'),
+\t\t);
+
+\t\tconst configFileOpt = mainSect.taboption(
+"""
+)
 
 # 删除 autoreboot LuCI 应用目录；其 zh_Hans 翻译子包由该目录生成，一并移除。
 autoreboot = Path("feeds/luci/applications/luci-app-autoreboot")
@@ -73,6 +106,7 @@ shutil.rmtree(autoreboot)
 
 print("Applied: AGH 1.0.2 + enabled switch; Maofan default theme; autoreboot removed.")
 PY
+
 sed -i 's/^KERNEL_PATCHVER:=.*/KERNEL_PATCHVER:=7.3/' target/linux/x86/Makefile
 #sed -i 's/KERNEL_PATCHVER:=5.15/KERNEL_PATCHVER:=6.1/g' target/linux/x86/Makefile
 #sed -i "s/.*PKG_VERSION:=.*/PKG_VERSION:=4.3.9_v1.2.14/" package/lean/qBittorrent-static/Makefile
