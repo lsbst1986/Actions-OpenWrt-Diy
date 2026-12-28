@@ -38,7 +38,7 @@ fi
 # 5. 组合【纯净版号】与【文件名 Base】
 # 纯净版号形如：2603081935_6.12.74 (专供前端插件和 GitHub 标题/Tag 使用)
 pure_version="${rename_version}-${kernel_patchver}${ver}"
-base_name="openwrt_x86-64-${pure_version}"
+base_name="openwrt-x86-64-${pure_version}"
 
 dest_img_name="${base_name}.img.gz"
 dest_efi_name="${base_name}_efi.img.gz"
