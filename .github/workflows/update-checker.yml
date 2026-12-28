@@ -45,10 +45,8 @@ jobs:
     - name: Show Commit Head and Combination Heads
       id: combHeader
       run: |
-        echo "commitHash_All=\
-          ${{steps.getHash.outputs.SHA_01}}\
-          ${{steps.getHash.outputs.SHA_02}}\
-          ${{steps.getHash.outputs.SHA_03}}\
+        COMMIT_HASH_ALL="${{ steps.getHash.outputs.SHA_01 }}${{ steps.getHash.outputs.SHA_02 }}${{ steps.getHash.outputs.SHA_03 }}"
+        echo "commitHash_All=$COMMIT_HASH_ALL" >> "$GITHUB_OUTPUT"
 
     - name: Compare Commit Hash
       id: cacheHash
