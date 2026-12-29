@@ -41,7 +41,7 @@ pure_version="${rename_version}-${kernel_patchver}${ver}"
 base_name="openwrt-x86-64-${pure_version}"
 
 dest_img_name="${base_name}.img.gz"
-dest_efi_name="${base_name}_efi.img.gz"
+dest_efi_name="${base_name}-efi.img.gz"
 
 # 6. 切换到目标目录执行重命名与 MD5 生成
 cd "$TARGET_DIR" || exit 1
