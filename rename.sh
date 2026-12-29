@@ -49,7 +49,7 @@ cd "$TARGET_DIR" || exit 1
 # 处理 Legacy BIOS 传统固件
 if [ -f "openwrt-x86-64-generic-squashfs-combined.img.gz" ]; then
     mv "openwrt-x86-64-generic-squashfs-combined.img.gz" "$dest_img_name"
-    md5sum "$dest_img_name" > openwrt_dev.md5
+    md5sum "$dest_img_name" > openwrt.md5
 else
     echo "Warning: 传统启动镜像文件不存在，已跳过。"
 fi
@@ -57,7 +57,7 @@ fi
 # 处理 UEFI 固件
 if [ -f "openwrt-x86-64-generic-squashfs-combined-efi.img.gz" ]; then
     mv "openwrt-x86-64-generic-squashfs-combined-efi.img.gz" "$dest_efi_name"
-    md5sum "$dest_efi_name" > openwrt_dev_uefi.md5
+    md5sum "$dest_efi_name" > openwrt-efi.md5
 else
     echo "Warning: UEFI 镜像文件不存在，已跳过。"
 fi
