@@ -43,13 +43,12 @@ base_name="openwrt-x86-64-${pure_version}"
 dest_img_name="${base_name}.img.gz"
 dest_efi_name="${base_name}-efi.img.gz"
 
-# 6. 切换到目标目录执行重命名与 MD5 生成
+# 6. 切换到目标目录执行固件重命名
 cd "$TARGET_DIR" || exit 1
 
 # 处理 Legacy BIOS 传统固件
 if [ -f "openwrt-x86-64-generic-squashfs-combined.img.gz" ]; then
     mv "openwrt-x86-64-generic-squashfs-combined.img.gz" "$dest_img_name"
-    md5sum "$dest_img_name" > openwrt.md5
 else
     echo "Warning: 传统启动镜像文件不存在，已跳过。"
 fi
@@ -57,17 +56,15 @@ fi
 # 处理 UEFI 固件
 if [ -f "openwrt-x86-64-generic-squashfs-combined-efi.img.gz" ]; then
     mv "openwrt-x86-64-generic-squashfs-combined-efi.img.gz" "$dest_efi_name"
-    md5sum "$dest_efi_name" > openwrt-efi.md5
 else
     echo "Warning: UEFI 镜像文件不存在，已跳过。"
 fi
 
-# 7. 回到根目录，生成供 GitHub Actions Release 提取的标签与文件清单
+# 7. 回到根目录，生成供 GitHub Actions Release 提取的版本号
 cd - >/dev/null
 
 # 【核心修改点】：这里只输出纯净的版本号给 GitHub，剥离多余的前后缀
 echo "$pure_version" > wget/op_version1
 
-ls -1 ${TARGET_DIR} > wget/open_dev_md5
 
 exit 0
