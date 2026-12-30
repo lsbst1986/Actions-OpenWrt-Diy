@@ -14,7 +14,7 @@ name: Update_Checker
 on:
   workflow_dispatch:
   schedule:
-     - cron: "0 0 * * *"
+     - cron: "18 18 * * *"
 
 jobs:
   check:
@@ -55,7 +55,6 @@ jobs:
         path: .commitHash_All
         key: HEAD-${{ steps.combHeader.outputs.commitHash_All }}
    
-
     - name: Save New Commit Hash
       if: steps.cacheHash.outputs.cache-hit != 'true'
       run: |
@@ -75,7 +74,7 @@ jobs:
       run: |
         set -euo pipefail
         # 与 dev-drprasad/delete-older-releases 一致：非 draft；排除最新 KEEP 条后，
-        # 在 KEEP_MIN 与 MAX_DAYS 均非 0 时，仅删除「下载量 < KEEP_MIN」或「早于 MAX_DAYS 天」的 release（含 tag）。
+        # 在 KEEP_MIN 与 MAX_DAYS 均不为 0 时，仅删除「下载量 < KEEP_MIN」或「早于 MAX_DAYS 天」的 release（含 tag）。
         REPO="${{ github.repository }}"
         KEEP=5
         KEEP_MIN=2
