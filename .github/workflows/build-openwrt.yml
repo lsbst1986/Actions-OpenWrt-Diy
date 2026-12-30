@@ -114,12 +114,11 @@ jobs:
         ZASHBOARD_URL=$(jq -er '.assets[] | select(.name == "dist-cdn-fonts.zip") | .browser_download_url' "$ZASHBOARD_RELEASE")
         ZASHBOARD_SHA=$(jq -er '.assets[] | select(.name == "dist-cdn-fonts.zip") | .digest | sub("^sha256:"; "")' "$ZASHBOARD_RELEASE")
         curl -fL --retry 3 "$ZASHBOARD_URL" -o "$ZASHBOARD_ZIP"
-        printf '%s  %s\\n' "$ZASHBOARD_SHA" "$ZASHBOARD_ZIP" | sha256sum -c -
+        printf '%s  %s\n' "$ZASHBOARD_SHA" "$ZASHBOARD_ZIP" | sha256sum -c -
         python3 -m zipfile -t "$ZASHBOARD_ZIP"
         python3 - "$ZASHBOARD_ZIP" "$ZASHBOARD_EXTRACT" <<'PY'
         import sys
         import zipfile
-        from pathlib import Path
 
         archive, destination = sys.argv[1:]
         with zipfile.ZipFile(archive) as zf:
