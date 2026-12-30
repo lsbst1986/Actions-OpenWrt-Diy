@@ -99,6 +99,45 @@ jobs:
         # OpenClash
         git clone -b master --depth 1 https://github.com/vernesong/OpenClash.git package/luci-app-openclash
 
+        # 预置 Zashboard 最新正式版面板，并校验官方 Release SHA256
+        set -euo pipefail
+        OC_ROOT="package/luci-app-openclash/luci-app-openclash/root"
+        ZASHBOARD_PATH="$OC_ROOT/usr/share/openclash/ui/zashboard"
+        ZASHBOARD_TMP="$RUNNER_TEMP/zashboard"
+        ZASHBOARD_RELEASE="$ZASHBOARD_TMP/release.json"
+        ZASHBOARD_ZIP="$ZASHBOARD_TMP/dist-cdn-fonts.zip"
+        ZASHBOARD_EXTRACT="$ZASHBOARD_TMP/extract"
+        mkdir -p "$ZASHBOARD_TMP" "$ZASHBOARD_EXTRACT"
+
+        curl -fsSL --retry 3 https://api.github.com/repos/Zephyruso/zashboard/releases/latest -o "$ZASHBOARD_RELEASE"
+        ZASHBOARD_VERSION=$(jq -er '.tag_name' "$ZASHBOARD_RELEASE")
+        ZASHBOARD_URL=$(jq -er '.assets[] | select(.name == "dist-cdn-fonts.zip") | .browser_download_url' "$ZASHBOARD_RELEASE")
+        ZASHBOARD_SHA=$(jq -er '.assets[] | select(.name == "dist-cdn-fonts.zip") | .digest | sub("^sha256:"; "")' "$ZASHBOARD_RELEASE")
+        curl -fL --retry 3 "$ZASHBOARD_URL" -o "$ZASHBOARD_ZIP"
+        printf '%s  %s\\n' "$ZASHBOARD_SHA" "$ZASHBOARD_ZIP" | sha256sum -c -
+        python3 -m zipfile -t "$ZASHBOARD_ZIP"
+        python3 - "$ZASHBOARD_ZIP" "$ZASHBOARD_EXTRACT" <<'PY'
+        import sys
+        import zipfile
+        from pathlib import Path
+
+        archive, destination = sys.argv[1:]
+        with zipfile.ZipFile(archive) as zf:
+            if not any(name == "dist/index.html" for name in zf.namelist()):
+                raise SystemExit("ERROR: Zashboard archive does not contain dist/index.html")
+            zf.extractall(destination)
+        PY
+
+        test -s "$ZASHBOARD_EXTRACT/dist/index.html"
+        rm -rf "$ZASHBOARD_PATH"
+        mkdir -p "$ZASHBOARD_PATH"
+        cp -a "$ZASHBOARD_EXTRACT/dist/." "$ZASHBOARD_PATH/"
+        ZASHBOARD_FONT=$(find "$ZASHBOARD_PATH/assets" -maxdepth 1 -type f -name 'TwemojiMozilla-flags-*.woff2' -print -quit)
+        test -n "$ZASHBOARD_FONT"
+        install -D -m 0644 "$ZASHBOARD_FONT" "$OC_ROOT/www/luci-static/resources/openclash/fonts/TwemojiMozilla-flags.woff2"
+        test -s "$ZASHBOARD_PATH/index.html"
+        echo "Bundled Zashboard $ZASHBOARD_VERSION"
+
         # 预置 OpenClash Meta (Mihomo) x86-64 内核，使用同一 core 分支提交的校验文件
         set -euo pipefail
         CORE_COMMIT=$(git ls-remote https://github.com/vernesong/OpenClash.git refs/heads/core | awk 'NR==1 {print $1}')
